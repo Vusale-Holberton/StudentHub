@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentHub - Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Mulish", "Segoe UI", sans-serif; background: #eef3fd; color: #1b2440; display: flex; min-height: 100vh; }
+    aside { width: 230px; background: #2f3b86; color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .head img { width: 42px; height: 42px; object-fit: contain; }
+    .head h1 { font-size: 17px; line-height: 1.2; }
+    nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    nav button, aside a, #reset { text-align: left; border: 0; background: none; color: #fff; padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; }
+    nav button:hover, aside a:hover, #reset:hover { background: rgba(255,255,255,.15); }
+    nav button.on { background: #fff; color: #2f3b86; font-weight: 700; }
+    #reset { color: #ffb4b4; }
+    main { flex: 1; padding: 24px 30px; min-width: 0; overflow-x: auto; }
+    #saved { position: fixed; top: 16px; right: 24px; background: #1fd16b; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity .3s; z-index: 5; }
+    h2 { margin-bottom: 14px; } h3 { margin: 18px 0 8px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 8px; border-bottom: 1px solid #edf0f6; text-align: left; font-size: 13px; }
+    th { background: #f4f7fd; color: #6b7692; font-weight: 600; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #d8deec; border-radius: 6px; font: inherit; font-size: 13px; }
+    input.num { width: 76px; }
+    .add, .del { border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .add { background: #12529f; color: #fff; margin-top: 12px; }
+    .del { background: #ffdede; color: #d33; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+    .toolbar select { max-width: 320px; width: auto; min-width: 220px; }
+    .toolbar .add { margin-top: 0; }
+    .form { background: #fff; border-radius: 12px; padding: 18px; display: grid; gap: 10px; max-width: 560px; }
+    .form label { font-size: 12px; color: #6b7692; display: grid; gap: 4px; }
+    .hint { font-size: 12px; color: #6b7692; margin: 8px 0; max-width: 720px; }
+    .dates { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dt { border: 0; border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; min-width: 84px; }
+    .dt.e { background: #d9fbf3; color: #15806b; } .dt.q { background: #ffdede; color: #d33; } .dt.n { background: #e6e6e6; color: #666; }
+    .drow { display: flex; gap: 8px; flex-wrap: wrap; } .drow input { width: 110px; }
+    a { color: #12529f; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="head"><img src="images/anasehifedekikepag.png" alt=""><h1>StudentHub<br>Admin</h1></div>
+    <nav id="nav"></nav>
+    <a href="dashboard.html">← Tələbə səhifəsi</a>
+    <button id="reset">Məlumatları sıfırla</button>
+  </aside>
+  <main><span id="saved">Saxlandı ✓</span><div id="main"></div></main>
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

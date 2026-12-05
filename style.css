@@ -179,3 +179,11 @@ label.btn-sm { cursor: pointer; }
   .content { padding: 16px; }
   .chat { grid-template-columns: 1fr; }
 }
+/* ===== Ballar və kollekvium (elektron jurnal) ===== */
+.bar { height: 8px; background: #e8edf7; border-radius: 6px; overflow: hidden; min-width: 120px; margin-top: 6px; }
+.bar i { display: block; height: 100%; background: #1fd16b; border-radius: 6px; }
+td .bar { margin-top: 0; }
+tr.total td { font-weight: 800; background: #f6f9ff; }
+.kcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
+.kc { background: #f6f8fd; border-radius: 14px; padding: 14px; font-size: 13px; }
+.kc b { font-size: 28px; color: var(--blue); }

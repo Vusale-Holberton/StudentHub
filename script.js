@@ -1,72 +1,52 @@
 const $ = (id) => document.getElementById(id);
 const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
 
-// ===== Giriş =====
+// ===== Giriş (admin paneldəki tələbələrə görə yoxlanır) =====
 const form = $("loginForm");
 if (form) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!$("email").value.includes("@") || $("pin").value.trim().length < 4) {
-      $("error").textContent = "E-poçt və ya PIN kod yanlışdır. PIN ən azı 4 simvol olmalıdır.";
+    const email = $("email").value.trim().toLowerCase(), pin = $("pin").value.trim();
+    const user = loadData().students.find((s) => (s.email || "").toLowerCase() == email && String(s.pin) == pin);
+    if (!user) {
+      $("error").textContent = "E-poçt və ya PIN kod yanlışdır.";
       $("error").hidden = false;
       return;
     }
+    try { localStorage.setItem("sh_user", user.uid); } catch (err) {}
     window.location.href = "dashboard.html";
   });
 }
 
 // ===== Dashboard =====
 if (document.body.classList.contains("dash-page")) {
-  // ---------- MƏLUMATLAR (nümunədir, öz məlumatınla əvəz et) ----------
-  const me = {
-    name: "Vüsalə Əliyeva", email: "vusale.aliyeva@mdu.edu.az", phone: "+994 50 000 00 00",
-    address: "Mingəçevir şəhəri, Heydər Əliyev prospekti 12", faculty: "RİT Fakültəsi",
-    group: "İT24.1", id: "24012345", course: "2-ci kurs",
-  };
-  const prevSem = 87; // keçən semestrin balı
-  const WA = "https://chat.whatsapp.com/BURAYA"; // WhatsApp qrup linki
-  const T = [
-    { name: "İslamova Dinarə Şirin", email: "d.islamova@mdu.edu.az", phone: "+994 50 111 11 11" },
-    { name: "Məmmədova Nərgiz", email: "n.memmedova@mdu.edu.az", phone: "+994 50 222 22 22" },
-    { name: "Quliyev Elçin", email: "e.quliyev@mdu.edu.az", phone: "+994 50 333 33 33" },
-    { name: "Həsənova Aysel", email: "a.hasanova@mdu.edu.az", phone: "+994 50 444 44 44" },
-  ];
-  // t = müəllim nömrəsi, b = bal, e = iştirak edib, q = qayıb, - = hələ keçilməyib
-  const S = [
-    { n: "İnformasiyanın idarə edilməsi", t: 0, room: "309", b: 94, wa: WA, lec: "eeeqee-", sem: "eqeeee-", lab: "eeeeee-" },
-    { n: "İnsan–kompüter interfeysi", t: 0, room: "309", b: 96, wa: WA, lec: "eeeeee-", sem: "eeeqee-", lab: "eeqeee-" },
-    { n: "İnformasiya təhlükəsizliyi", t: 1, room: "306", b: 91, wa: WA, lec: "eqeeee-", sem: "eeeeee-", lab: "eeeeee-" },
-    { n: "Verilənlər bazası", t: 2, room: "210", b: 98, wa: WA, lec: "eeeeqe-", sem: "eeeeee-", lab: "eeeeee-" },
-    { n: "Veb proqramlaşdırma", t: 3, room: "Lab 2", b: 90, wa: WA, lec: "eeeeee-", sem: "eeqeee-", lab: "eeeeqe-" },
-    { n: "Alqoritmlər", t: 2, room: "305", b: 94, wa: WA, lec: "eeeeee-", sem: "eeeeee-", lab: "eeeeee-" },
-  ];
-  const TABS = [["lec", "Mühazirə"], ["sem", "Seminar"], ["lab", "Laboratoriya"]];
-  const D = ["17.09.2026", "01.10.2026", "15.10.2026", "29.10.2026", "12.11.2026", "26.11.2026", "10.12.2026"];
-  const SCH = [
-    ["Bazar ertəsi", "09:00–10:20", 1], ["Bazar ertəsi", "10:30–11:50", 0],
-    ["Çərşənbə axşamı", "09:00–10:20", 3], ["Çərşənbə", "11:00–12:20", 4],
-    ["Cümə axşamı", "09:00–10:20", 5], ["Cümə", "10:30–11:50", 2],
-  ];
-  const tasks = [
-    { title: "Veb layihə: giriş səhifəsi", s: 4, due: "05.12.2026", desc: "HTML, CSS və JavaScript ilə giriş səhifəsi hazırlayın. Nəticəni GitHub linki ilə göndərin." },
-    { title: "ER diaqram hazırla", s: 3, due: "08.12.2026", desc: "Tələbə məlumat bazası üçün ER diaqram çəkin. PDF və ya şəkil kimi göndərin." },
-    { title: "Sərbəst iş: təhlükəsizlik hesabatı", s: 2, due: "10.12.2026", desc: "Seçdiyiniz bir təhlükəsizlik mövzusu üzrə 3 səhifəlik hesabat yazın (docs)." },
-  ];
-  const sent = [];
-  let selTask = 0;
-  const chats = T.map(() => [{ from: "t", text: "Salam! Növbəti dərsə hazır olun.", time: "09:15" }]);
-  const news = [
-    ["Arakəsmə imtahan tarixləri elan edildi.", "02.12.2026", "Dekanlıq"],
-    ["Fakültədə layihələr sərgisi keçiriləcək.", "27.11.2026", "RİT Fakültəsi"],
-    ["Yeni tapşırıq proqramı haqqında məlumat.", "20.11.2026", "Tədris şöbəsi"],
-    ["Universitet kitabxanası yeni iş saatları ilə fəaliyyət göstərir.", "15.11.2026", "Kitabxana"],
-  ];
+  // ---------- MƏLUMATLAR (admin paneldən gəlir, data.js) ----------
+  const data = loadData();
+  const { T, SUBJ, dates: D, SCH, tasks, news } = data;
+  let uid = "";
+  try { uid = localStorage.getItem("sh_user") || ""; } catch (e) {}
+  const me = data.students.find((s) => s.uid == uid) || data.students[0];
+  const S = me.subs.map((x) => ({ ...(SUBJ[x.s] || {}), ...x }));
+  const TABS = [["pts", "Ballar"], ["kol", "Kollekvium"], ["lec", "Mühazirə"], ["sem", "Seminar"], ["lab", "Laboratoriya"]];
+  const WD = ["Bazar", "Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə", "Şənbə"];
+
+  const myT = [...new Set(S.map((s) => s.t))];
+  const mySched = SCH.filter((r) => me.subs.some((x) => x.s == r[2]));
+  const myTasks = tasks.map((t, gi) => ({ ...t, gi })).filter((t) => me.subs.some((x) => x.s == t.s));
+  const chats = {};
+  const chat = (id) => chats[id] || (chats[id] = [{ from: "t", text: "Salam! Növbəti dərsə hazır olun.", time: "09:15" }]);
+  let selTask = myTasks.length ? myTasks[0].gi : 0;
+  const mySubm = () => loadSubm().filter((x) => x.st == me.uid);
+  const isDone = (t) => mySubm().some((x) => x.title == t.title);
+  const todayStr = () => { const d = new Date(); return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear(); };
+  const photoKey = "sh_photo_" + me.uid;
   let photo = "";
-  try { photo = localStorage.getItem("sh_photo") || ""; } catch (e) {}
+  try { photo = localStorage.getItem(photoKey) || ""; } catch (e) {}
 
   // ---------- KÖMƏKÇİ ----------
   const miss = (str) => str.split("q").length - 1;
   const missAll = (s) => miss(s.lec + s.sem + s.lab);
+  const fm = (x) => String(fmt(x));
   const show = (name) => {
     document.querySelectorAll(".page").forEach((p) => (p.hidden = p.id !== "page-" + name));
     const active = name === "teacher" ? "subjects" : name;
@@ -76,33 +56,55 @@ if (document.body.classList.contains("dash-page")) {
   const openModal = (title, html) => { $("mtitle").textContent = title; $("mbody").innerHTML = html; $("modal").hidden = false; };
   const closeModal = () => ($("modal").hidden = true);
   const avatarImg = () => (photo ? `<img class="ph" src="${photo}" alt="">` : `<img src="images/profilicon.png" alt="">`);
+  const newsLi = (n) => `<li><div><strong>${n[0]}</strong></div><time>${n[1]}</time></li>`;
+
+  // Bugünkü dərslər (bu gün dərs yoxdursa, növbəti dərs günü göstərilir)
+  function todayHTML() {
+    const now = new Date().getDay();
+    for (let k = 0; k < 7; k++) {
+      const day = WD[(now + k) % 7];
+      const rows = mySched.filter((r) => r[0] == day).sort((a, b) => a[1].localeCompare(b[1]));
+      if (!rows.length) continue;
+      return (k ? `<li><small>Bu gün dərs yoxdur. Növbəti dərs günü: ${day}</small></li>` : "") +
+        rows.map((r) => `<li><div><strong>${SUBJ[r[2]].n}</strong><small>Auditoriya ${SUBJ[r[2]].room}</small></div><time>${r[1]}</time></li>`).join("");
+    }
+    return `<li><small>Dərs cədvəli boşdur.</small></li>`;
+  }
 
   // ---------- ANA SƏHİFƏ (real hesablanır) ----------
   function fillHome() {
-    const avg = S.reduce((a, s) => a + s.b, 0) / S.length;
-    const diff = avg - prevSem;
+    const avg = S.length ? S.reduce((a, s) => a + s.b, 0) / S.length : 0;
+    const diff = avg - me.prevSem;
     setText("avg", avg.toFixed(1));
     if ($("ring")) $("ring").style.setProperty("--p", avg);
     setText("cur", avg.toFixed(1));
-    setText("prev", prevSem);
+    setText("prev", me.prevSem);
     setText("diff", (diff >= 0 ? "+" : "") + diff.toFixed(1) + " bal");
     setText("verdict", avg >= 90 ? "Əla nəticə!" : avg >= 75 ? "Yaxşı nəticə!" : "Daha çox çalış!");
     setText("stFenn", S.length);
-    setText("stTask", tasks.filter((t) => !sent.some((x) => x.title === t.title)).length);
+    setText("stTask", myTasks.filter((t) => !isDone(t)).length);
     setText("stAvg", avg.toFixed(1));
-    setText("stDays", new Set(SCH.map((r) => r[0])).size);
+    setText("stDays", new Set(mySched.map((r) => r[0])).size);
+    const g = document.querySelector("#page-home .welcome .muted");
+    if (g) g.textContent = me.faculty + " · " + me.group + " qrupu";
+    const fb = document.querySelector(".brand.small small");
+    if (fb) fb.textContent = me.faculty;
+    const lists = document.querySelectorAll("#page-home .lists ul");
+    if (lists[0]) lists[0].innerHTML = todayHTML();
+    if (lists[1]) lists[1].innerHTML = news.slice(0, 3).map(newsLi).join("") || `<li><small>Elan yoxdur.</small></li>`;
   }
 
   // ---------- BÖLMƏLƏR ----------
   function subjectsPage() {
-    $("page-subjects").innerHTML = `<h2 class="title">Fənlərim</h2><div class="cards">` +
-      S.map((s) => `<div class="card" data-teacher="${s.t}"><h4>${s.n}</h4><small>${T[s.t].name}</small><small>Bal: <b>${s.b}</b></small><small>Müəllimin səhifəsinə keç →</small></div>`).join("") + `</div>`;
+    $("page-subjects").innerHTML = `<h2 class="title">Fənlərim</h2>` + (S.length ? `<div class="cards">` +
+      S.map((s) => `<div class="card" data-teacher="${s.t}"><h4>${s.n}</h4><small>${T[s.t].name}</small><small>Bal: <b>${s.b}</b></small><small>Müəllimin səhifəsinə keç →</small></div>`).join("") + `</div>`
+      : `<div class="panel"><small>Hələ fənn əlavə olunmayıb.</small></div>`);
   }
 
   function teacherPage(id) {
     const t = T[id];
     const mine = S.filter((s) => s.t == id);
-    const rows = SCH.filter((r) => S[r[2]].t == id);
+    const rows = mySched.filter((r) => SUBJ[r[2]].t == id);
     $("page-teacher").innerHTML = `
       <button class="back" data-go="subjects">← Fənlərim</button>
       <div class="panel profile"><span class="user big"><img src="images/profilicon.png" alt=""></span>
@@ -115,39 +117,62 @@ if (document.body.classList.contains("dash-page")) {
           `<li><div><strong>${s.n}</strong><small>Auditoriya ${s.room}</small></div>
            <span class="links"><a class="btn-sm wa" href="${s.wa}" target="_blank">WhatsApp qrupu</a></span></li>`).join("")}</ul></div>
         <div class="panel"><h3>Dərs cədvəli</h3><table><tr><th>Gün</th><th>Saat</th><th>Fənn</th></tr>${rows.map((r) =>
-          `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${S[r[2]].n}</td></tr>`).join("")}</table></div>
+          `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${SUBJ[r[2]].n}</td></tr>`).join("")}</table></div>
       </div>`;
     show("teacher");
   }
 
   function schedulePage() {
     $("page-schedule").innerHTML = `<h2 class="title">Dərs cədvəlim</h2><div class="panel"><table>
-      <tr><th>Gün</th><th>Saat</th><th>Fənn</th><th>Müəllim</th><th>Otaq</th></tr>${SCH.map((r) =>
-      `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${S[r[2]].n}</td><td>${T[S[r[2]].t].name}</td><td>${S[r[2]].room}</td></tr>`).join("")}</table></div>`;
+      <tr><th>Gün</th><th>Saat</th><th>Fənn</th><th>Müəllim</th><th>Otaq</th></tr>${mySched.map((r) =>
+      `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${SUBJ[r[2]].n}</td><td>${T[SUBJ[r[2]].t].name}</td><td>${SUBJ[r[2]].room}</td></tr>`).join("")}</table></div>`;
   }
 
   function journalPage() {
-    $("page-journal").innerHTML = `<h2 class="title">Elektron jurnal</h2><div class="cards">` +
+    $("page-journal").innerHTML = `<h2 class="title">Elektron jurnal</h2>` + (S.length ? `<div class="cards">` +
       S.map((s, i) => `<div class="card" data-journal="${i}"><h4>${s.n}</h4><small>${T[s.t].name}</small>
-        <small>Qayıb: <b>${missAll(s)}</b></small><small>Jurnalı aç →</small></div>`).join("") + `</div>`;
+        <small>Qayıb: <b>${missAll(s)}</b></small><small>İmtahana giriş balı: <b>${fm(entryScore(s))}</b> / 50</small><small>Jurnalı aç →</small></div>`).join("") + `</div>`
+      : `<div class="panel"><small>Hələ fənn əlavə olunmayıb.</small></div>`);
   }
 
   function journalHTML(i, tab) {
-    const s = S[i], str = s[tab];
-    const rows = [...str].map((c, k) => `<tr><td>${D[k]}</td><td><span class="st ${c == "e" ? "ok" : c == "q" ? "no" : "na"}">${c == "e" ? "i/e" : c == "q" ? "Q/B" : ""}</span></td></tr>`).join("");
-    return `<div class="jtop"><span class="chip">Dərs: ${s.n}</span><span>Ümumi qayıb: <b class="bubble">${missAll(s)}</b></span></div>
-      <div class="tabs">${TABS.map(([k, label]) => `<button data-jtab="${k}" data-i="${i}" class="${tab == k ? "on" : ""}">${label}</button>`).join("")}</div>
-      <div class="jtop"><span class="chip">Müəllim: ${T[s.t].name}</span><span>Qayıb: <b class="bubble">${miss(str)}</b></span></div>
-      <table><tr><th>Tarix</th><th>Status</th></tr>${rows}</table>
-      <p class="muted" style="margin-top:8px">i/e – iştirak edib, Q/B – qayıb</p>`;
+    const s = S[i], att = attScore(s), ks = kolSum(s), ent = entryScore(s);
+    const bar = (v, m) => `<div class="bar"><i style="width:${Math.min(100, (v / m) * 100)}%"></i></div>`;
+    let body = "";
+    if (tab == "pts") {
+      const row = (l, v, m, cls = "") => `<tr class="${cls}"><td>${l}</td><td>${fm(v)} / ${m}</td><td>${bar(v, m)}</td></tr>`;
+      body = `<table><tr><th>Bölmə</th><th>Bal</th><th></th></tr>` +
+        row("Davamiyyət", att, ATT_MAX) + row("Sərbəst iş", s.free, FREE_MAX) +
+        row("Kollekvium 1", s.kol[0], KOL_MAX) + row("Kollekvium 2", s.kol[1], KOL_MAX) +
+        row("Kollekvium cəmi", ks, KOL_MAX * 2) + row("İmtahana giriş balı", ent, 50, "total") + `</table>
+        <p class="muted" style="margin-top:8px">Davamiyyət balı keçirilmiş dərslərə gəlişinizə görə hesablanır.</p>`;
+    } else if (tab == "kol") {
+      body = `<div class="kcards">` + s.kol.map((v, k) =>
+        `<div class="kc"><span class="muted">Kollekvium ${k + 1}</span><br><b>${fm(v)}</b> / ${KOL_MAX}${bar(v, KOL_MAX)}</div>`).join("") +
+        `<div class="kc"><span class="muted">Cəmi</span><br><b>${fm(ks)}</b> / ${KOL_MAX * 2}${bar(ks, KOL_MAX * 2)}</div></div>`;
+    } else {
+      const str = s[tab];
+      const rows = [...str].map((c, k) => `<tr><td>${D[k] || ""}</td><td><span class="st ${c == "e" ? "ok" : c == "q" ? "no" : "na"}">${c == "e" ? "i/e" : c == "q" ? "Q/B" : ""}</span></td></tr>`).join("");
+      body = `<div class="jtop"><span class="chip">Müəllim: ${T[s.t].name}</span><span>Qayıb: <b class="bubble">${miss(str)}</b></span></div>
+        <table><tr><th>Tarix</th><th>Status</th></tr>${rows}</table>
+        <p class="muted" style="margin-top:8px">i/e – iştirak edib, Q/B – qayıb</p>`;
+    }
+    return `<div class="jtop"><span class="chip">Dərs: ${s.n}</span><span>İmtahana giriş: <b class="bubble">${fm(ent)}</b></span></div>
+      <div class="tabs">${TABS.map(([k, label]) => `<button data-jtab="${k}" data-i="${i}" class="${tab == k ? "on" : ""}">${label}</button>`).join("")}</div>` + body;
   }
 
   // go = true olanda Mesajlar bölməsinə keçir, false olanda yalnız doldurur
-  function messagesPage(id = 0, go = true) {
+  function messagesPage(id, go = true) {
+    if (!myT.length) {
+      $("page-messages").innerHTML = `<h2 class="title">Mesajlar</h2><div class="panel"><small>Hələ müəllim yoxdur.</small></div>`;
+      if (go) show("messages");
+      return;
+    }
+    if (id === undefined || !myT.includes(id)) id = myT[0];
     $("page-messages").innerHTML = `<h2 class="title">Mesajlar</h2><div class="chat">
-      <div class="panel chat-list">${T.map((t, k) => `<button data-chat="${k}" class="${k == id ? "on" : ""}">${t.name}</button>`).join("")}</div>
+      <div class="panel chat-list">${myT.map((k) => `<button data-chat="${k}" class="${k == id ? "on" : ""}">${T[k].name}</button>`).join("")}</div>
       <div class="panel"><h3>${T[id].name}</h3>
-        <div class="msgs" id="msgs">${chats[id].map((m) => `<div class="m ${m.from == "me" ? "me" : ""}">${m.text}<small>${m.time}</small></div>`).join("")}</div>
+        <div class="msgs" id="msgs">${chat(id).map((m) => `<div class="m ${m.from == "me" ? "me" : ""}">${m.text}<small>${m.time}</small></div>`).join("")}</div>
         <form class="msend" id="msgForm"><input id="msgInput" placeholder="Cavab yaz..." required><button class="btn-sm">Göndər</button></form></div></div>`;
     const box = $("msgs"); box.scrollTop = box.scrollHeight;
     $("msgForm").addEventListener("submit", (e) => {
@@ -155,24 +180,28 @@ if (document.body.classList.contains("dash-page")) {
       const text = $("msgInput").value.trim();
       if (!text) return;
       const now = new Date();
-      chats[id].push({ from: "me", text, time: now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0") });
+      chat(id).push({ from: "me", text, time: now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0") });
       messagesPage(id, true);
     });
     if (go) show("messages");
   }
 
   function tasksPage() {
-    const done = (t) => sent.some((x) => x.title === t.title);
+    if (!myTasks.length) {
+      $("page-tasks").innerHTML = `<h2 class="title">Tapşırıqlar</h2><div class="panel"><small>Hələ tapşırıq yoxdur.</small></div>`;
+      return;
+    }
+    const sentList = mySubm();
     $("page-tasks").innerHTML = `<h2 class="title">Tapşırıqlar</h2><div class="lists">
-      <div class="panel"><h3>Verilən tapşırıqlar</h3><ul>${tasks.map((t, i) =>
-        `<li class="click" data-task="${i}"><div><strong>${t.title}</strong><small>${S[t.s].n}</small></div><time>${done(t) ? "Göndərildi ✓" : t.due}</time></li>`).join("")}</ul></div>
+      <div class="panel"><h3>Verilən tapşırıqlar</h3><ul>${myTasks.map((t) =>
+        `<li class="click" data-task="${t.gi}"><div><strong>${t.title}</strong><small>${SUBJ[t.s].n}</small></div><time>${isDone(t) ? "Göndərildi ✓" : t.due}</time></li>`).join("")}</ul></div>
       <div class="panel"><h3>Sərbəst iş göndər</h3><div class="fgrid">
-        <select id="tTask">${tasks.map((t, i) => `<option value="${i}" ${i == selTask ? "selected" : ""}>${t.title}</option>`).join("")}</select>
+        <select id="tTask">${myTasks.map((t) => `<option value="${t.gi}" ${t.gi == selTask ? "selected" : ""}>${t.title}</option>`).join("")}</select>
         <select id="tType"><option value="link">Link</option><option value="doc">Sənəd (docs, pdf)</option><option value="img">Şəkil (jpg, png)</option></select>
         <div id="tInput"></div>
         <button class="btn-sm" id="tSend">Göndər</button><p id="tMsg" class="muted"></p></div></div></div>
-      <div class="panel" style="margin-top:16px"><h3>Göndərilənlər</h3><ul>${sent.length ? sent.map((x) =>
-        `<li><div><strong>${x.title}</strong><small>${x.kind}: ${x.value}</small></div><time>Göndərildi ✓</time></li>`).join("") : `<li><small>Hələ heç nə göndərilməyib.</small></li>`}</ul></div>`;
+      <div class="panel" style="margin-top:16px"><h3>Göndərilənlər</h3><ul>${sentList.length ? sentList.map((x) =>
+        `<li><div><strong>${x.title}</strong><small>${x.kind}: ${x.value}</small></div><time>${x.date}</time></li>`).join("") : `<li><small>Hələ heç nə göndərilməyib.</small></li>`}</ul></div>`;
     const draw = () => {
       const k = $("tType").value;
       $("tInput").innerHTML = k == "link" ? `<input id="tVal" type="url" placeholder="https://...">`
@@ -185,19 +214,21 @@ if (document.body.classList.contains("dash-page")) {
       const k = $("tType").value, v = $("tVal");
       const value = k == "link" ? v.value.trim() : v.files[0] && v.files[0].name;
       if (!value) { $("tMsg").textContent = "Əvvəl link yazın və ya fayl seçin."; return; }
-      sent.push({ title: tasks[$("tTask").value].title, kind: $("tType").selectedOptions[0].text, value });
+      const list = loadSubm();
+      list.push({ st: me.uid, title: tasks[+$("tTask").value].title, kind: $("tType").selectedOptions[0].text, value, date: todayStr() });
+      saveSubm(list);
       tasksPage(); fillHome();
     });
   }
 
-  function taskModal(i) {
-    const t = tasks[i];
+  function taskModal(gi) {
+    const t = tasks[gi];
     openModal("Tapşırıq", `<h3>${t.title}</h3>
-      <p class="muted" style="margin-top:8px">Fənn: ${S[t.s].n}</p>
-      <p class="muted">Müəllim: ${T[S[t.s].t].name}</p>
+      <p class="muted" style="margin-top:8px">Fənn: ${SUBJ[t.s].n}</p>
+      <p class="muted">Müəllim: ${T[SUBJ[t.s].t].name}</p>
       <p class="muted">Son tarix: ${t.due}</p>
       <p style="margin:14px 0">${t.desc}</p>
-      <button class="btn-sm" data-sendtask="${i}">Bu tapşırığı göndər</button>`);
+      <button class="btn-sm" data-sendtask="${gi}">Bu tapşırığı göndər</button>`);
   }
 
   function lifePage() {
@@ -229,7 +260,7 @@ if (document.body.classList.contains("dash-page")) {
           const k = Math.max(sz / im.width, sz / im.height), w = im.width * k, h = im.height * k;
           c.getContext("2d").drawImage(im, (sz - w) / 2, (sz - h) / 2, w, h);
           photo = c.toDataURL("image/jpeg", 0.85);
-          try { localStorage.setItem("sh_photo", photo); } catch (err) {}
+          try { localStorage.setItem(photoKey, photo); } catch (err) {}
           applyPhoto(); profileModal();
         };
         im.src = r.result;
@@ -238,7 +269,7 @@ if (document.body.classList.contains("dash-page")) {
     });
     if ($("photoDel")) $("photoDel").addEventListener("click", () => {
       photo = "";
-      try { localStorage.removeItem("sh_photo"); } catch (err) {}
+      try { localStorage.removeItem(photoKey); } catch (err) {}
       applyPhoto(); profileModal();
     });
   }
@@ -256,15 +287,15 @@ if (document.body.classList.contains("dash-page")) {
     e.preventDefault();
     const d = a.dataset;
     if (d.go) show(d.go);
-    else if (d.teacher) teacherPage(d.teacher);
-    else if (d.journal) openModal("Jurnal", journalHTML(d.journal, "lec"));
-    else if (d.jtab) $("mbody").innerHTML = journalHTML(d.i, d.jtab);
+    else if (d.teacher) teacherPage(+d.teacher);
+    else if (d.journal) openModal("Jurnal", journalHTML(+d.journal, "pts"));
+    else if (d.jtab) $("mbody").innerHTML = journalHTML(+d.i, d.jtab);
     else if (d.msg) messagesPage(+d.msg);
     else if (d.chat) messagesPage(+d.chat);
     else if (d.task) taskModal(+d.task);
     else if (d.sendtask) {
-      selTask = +d.sendtask; closeModal(); tasksPage();
-      $("tTask").scrollIntoView({ behavior: "smooth", block: "center" });
+      selTask = +d.sendtask; closeModal(); show("tasks"); tasksPage();
+      const sel = $("tTask"); if (sel) sel.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   });
 
@@ -272,7 +303,7 @@ if (document.body.classList.contains("dash-page")) {
   show("home");
 
   // 3) Sonra bölmələri doldururuq (mesajlar yalnız doldurulur, açılmır)
-  subjectsPage(); schedulePage(); journalPage(); tasksPage(); lifePage(); messagesPage(0, false);
+  subjectsPage(); schedulePage(); journalPage(); tasksPage(); lifePage(); messagesPage(undefined, false);
   applyPhoto(); fillHome();
 
   const h = new Date().getHours();
@@ -289,18 +320,18 @@ if (document.body.classList.contains("dash-page")) {
         c.width = w; c.height = hh;
         const ctx = c.getContext("2d");
         ctx.drawImage(im, 0, 0);
-        const d = ctx.getImageData(0, 0, w, hh).data;
+        const px = ctx.getImageData(0, 0, w, hh).data;
 
         // Fon şəffafdırsa alfa kanalına, düz rəngli fondursa künc rənginə görə ikonu tapırıq
-        const opaqueBg = d[3] > 200;
-        const br = d[0], bgc = d[1], bb = d[2];
+        const opaqueBg = px[3] > 200;
+        const br = px[0], bgc = px[1], bb = px[2];
         let x0 = w, y0 = hh, x1 = -1, y1 = -1;
         for (let y = 0; y < hh; y++) {
           for (let x = 0; x < w; x++) {
             const i = (y * w + x) * 4;
             const isIcon = opaqueBg
-              ? Math.abs(d[i] - br) + Math.abs(d[i + 1] - bgc) + Math.abs(d[i + 2] - bb) > 60
-              : d[i + 3] > 30;
+              ? Math.abs(px[i] - br) + Math.abs(px[i + 1] - bgc) + Math.abs(px[i + 2] - bb) > 60
+              : px[i + 3] > 30;
             if (isIcon) {
               if (x < x0) x0 = x;
               if (x > x1) x1 = x;
