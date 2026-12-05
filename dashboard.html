@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentHub - Ana səhifə</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dash-page">
+  <aside class="sidebar">
+    <div class="brand small">
+      <img class="logo" src="images/anasehifedekikepag.png" alt="">
+      <div><strong>StudentHub</strong><small>RİT Fakültəsi</small></div>
+    </div>
+    <nav id="menu">
+      <a href="#" data-page="home" class="active"><img src="images/homeicon.png" alt=""> Ana səhifə</a>
+      <a href="#" data-page="subjects"><img src="images/fenlerim.png" alt=""> Fənlərim</a>
+      <a href="#" data-page="schedule"><img src="images/derscedveli.png" alt=""> Dərs cədvəlim</a>
+      <a href="#" data-page="journal"><img src="images/elektronjurnal.png" alt=""> Elektron jurnal</a>
+      <a href="#" data-page="tasks"><img src="images/tapsiriqlar.png" alt=""> Tapşırıqlar</a>
+      <a href="#" data-page="messages"><img src="images/mesajlar.png" alt=""> Mesajlar</a>
+      <a href="#" data-page="life"><img src="images/uniisaresiicon.png" alt=""> Universitet həyatı</a>
+    </nav>
+    <a href="index.html" class="logout"><img src="images/hesabdancixis.png" alt=""> Hesabdan çıxış</a>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <label class="search"><img src="images/axtarisicon.jpg" alt=""><input type="search" placeholder="Axtarış..."></label>
+      <button class="icon-btn" title="Bildirişlər"><img src="images/zilicon.png" alt=""></button>
+      <button class="user" id="profileBtn" title="Profilim"><img src="images/profilicon.png" alt=""></button>
+    </header>
+
+    <!-- ANA SƏHİFƏ -->
+    <div id="page-home" class="page">
+      <section class="welcome">
+        <div>
+          <h2 id="greeting">Salam, Vüsalə!</h2>
+          <p class="muted">RİT Fakültəsi · İT24.1 qrupu</p>
+          <div class="score-row">
+            <div class="ring" id="ring" style="--p:0"><span id="avg">0</span></div>
+            <div class="semesters">
+              <span class="good"><img src="images/ulduzicon.png" alt=""> <b id="verdict"></b> <small>Davam et, daha da yüksələ bilərsən!</small></span>
+              <p>Keçən semestr: <b id="prev">87</b> → Hazırkı semestr: <b id="cur">0</b> <em id="diff"></em></p>
+            </div>
+          </div>
+        </div>
+        <img class="chart" src="images/anasehifedekiyekeicon.png" alt="">
+      </section>
+
+      <section class="stats">
+        <div class="stat"><img src="images/fenlerim6mavikitab.png" alt=""><b id="stFenn">0</b><span>Fənlərim</span></div>
+        <div class="stat"><img src="images/tapsiriqlar3anasehife.png" alt=""><b id="stTask">0</b><span>Tapşırıqlar</span></div>
+        <div class="stat"><img src="images/umumiortalama.png" alt=""><b id="stAvg">0</b><span>Ümumi ortalama</span></div>
+        <div class="stat"><img src="images/dersgunu.png" alt=""><b id="stDays">0</b><span>Dərs günü</span></div>
+      </section>
+
+      <section class="lists">
+        <div class="panel">
+          <h3><span><img src="images/bugunkudersler.png" alt=""> Bugünkü dərslər</span> <a href="#" data-go="schedule">Hamısı →</a></h3>
+          <ul>
+            <li><div><strong>İnsan–kompüter interfeysi</strong><small>Auditoriya 309</small></div><time>09:00–10:20</time></li>
+            <li><div><strong>İnformasiyanın idarə edilməsi</strong><small>Auditoriya 306</small></div><time>10:30–11:50</time></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3><span><img src="images/mavimegafonicon.png" alt=""> Son elanlar</span> <a href="#" data-go="life">Hamısı →</a></h3>
+          <ul>
+            <li><div><strong>Arakəsmə imtahan tarixləri elan edildi.</strong></div><time>02.12.2026</time></li>
+            <li><div><strong>Fakültədə layihələr sərgisi keçiriləcək.</strong></div><time>27.11.2026</time></li>
+            <li><div><strong>Yeni tapşırıq proqramı haqqında məlumat.</strong></div><time>20.11.2026</time></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Digər bölmələri script.js doldurur -->
+    <div id="page-subjects" class="page" hidden></div>
+    <div id="page-teacher" class="page" hidden></div>
+    <div id="page-schedule" class="page" hidden></div>
+    <div id="page-journal" class="page" hidden></div>
+    <div id="page-tasks" class="page" hidden></div>
+    <div id="page-messages" class="page" hidden></div>
+    <div id="page-life" class="page" hidden></div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="box">
+      <div class="mhead" id="mtitle"></div>
+      <div class="mbody" id="mbody"></div>
+      <button class="btn-sm mclose" id="mclose">✕ Bağla</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
